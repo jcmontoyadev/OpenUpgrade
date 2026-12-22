@@ -69,6 +69,18 @@ def hr_applicant_skill_ids(env):
 @openupgrade.migrate()
 def migrate(env, version):
     openupgrade.copy_columns(env.cr, copy_columns)
+    openupgrade.logged_query(
+        env.cr,
+        """
+        DELETE FROM ir_model_data imd
+        WHERE imd.module = 'hr_recruitment_skills'
+            AND imd.model = 'ir.model.fields'
+            AND imd.name LIKE 'field_hr_applicant_skill__%'
+            AND NOT EXISTS (
+                SELECT 1 FROM ir_model_fields imf WHERE imf.id = imd.res_id
+            )
+        """,
+    )
     openupgrade.rename_models(env.cr, renamed_models)
     if openupgrade_tools.table_exists(env.cr, "hr_applicant_skill"):
         # if the database has been migrated from v17, this table can exist already
