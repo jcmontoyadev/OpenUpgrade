@@ -46,6 +46,7 @@ def hr_applicant_skill_ids(env):
     openupgrade.logged_query(
         env.cr,
         """
+        DROP TABLE IF EXISTS hr_applicant_hr_skill_rel;
         CREATE TABLE hr_applicant_hr_skill_rel (
             hr_applicant_id INTEGER NOT NULL,
             hr_skill_id INTEGER NOT NULL,
