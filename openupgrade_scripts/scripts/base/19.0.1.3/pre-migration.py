@@ -179,4 +179,24 @@ def migrate(env, version):
     openupgrade.clean_transient_models(env.cr)
     openupgrade.rename_xmlids(env.cr, _renamed_xmlids)
     openupgrade.rename_xmlids(env.cr, _merged_xmlids, allow_merge=True)
+    for model, _table, old_field, new_field in _renamed_fields:
+        env.cr.execute(
+            """
+            SELECT name
+            FROM ir_model_fields
+            WHERE model = %s AND name IN %s
+            """,
+            (model, (old_field, new_field)),
+        )
+        fields = {name for (name,) in env.cr.fetchall()}
+        if old_field in fields and new_field in fields:
+            openupgrade.logged_query(
+                env.cr,
+                """
+                UPDATE ir_model_fields
+                SET name = %s
+                WHERE model = %s AND name = %s
+                """,
+                (openupgrade.get_legacy_name(new_field), model, new_field),
+            )
     openupgrade.rename_fields(env, _renamed_fields)
