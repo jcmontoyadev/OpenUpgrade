@@ -69,11 +69,20 @@ def fill_hr_version(env):
             AND date_version != contract_date_start
             """
         )
+    contract_fields = {"active", "company_id", "department_id", "job_id", "name"}
+    assignments = [
+        (
+            f"{field}=COALESCE(hr_version.{field}, hr_employee.{field})"
+            if field in contract_fields
+            else f"{field}=hr_employee.{field}"
+        )
+        for field in fields
+    ]
     env.cr.execute(
         f"""
         UPDATE hr_version
         SET
-        {", ".join(f"{field}=hr_employee.{field}" for field in fields)}
+        {", ".join(assignments)}
         FROM hr_employee
         WHERE
         hr_version.employee_id=hr_employee.id
