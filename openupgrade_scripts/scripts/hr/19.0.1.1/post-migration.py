@@ -98,13 +98,13 @@ def fill_hr_version(env):
             {", ".join(fields)}
         )
         SELECT
-            id, create_date, create_date,
+            id, create_date, NULL,
             write_uid, write_date, {env.ref("base.user_admin").id},
             resource_calendar_id,
             {", ".join(fields)}
         FROM hr_employee
-        WHERE id NOT IN (
-            SELECT employee_id FROM hr_version
+        WHERE NOT EXISTS (
+            SELECT 1 FROM hr_version WHERE hr_version.employee_id = hr_employee.id
         )
         """
     )
